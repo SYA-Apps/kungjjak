@@ -4,6 +4,7 @@
 // 이 파일을 flutter 프로젝트의 lib/main.dart 로 덮어쓸 것.
 // 자세한 절차는 flutter/README.md 참고.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -68,8 +69,11 @@ class _GameViewState extends State<GameView> with WidgetsBindingObserver {
   // 앱을 내리거나 다른 앱으로 넘어가면 음악을 멈춘다(2026-10-08 사용자 1-1).
   // 안드로이드 웹뷰는 앱이 뒤로 가도 페이지에 visibilitychange 를 안 주는 판이 있어 직접 부른다.
   // 페이지는 음만 끊고(장치는 안 재운다), 돌아와 화면을 한 번 누르면 다시 튼다 — 9/30 실패를 되풀이하지 않게.
+  // 아이폰에서는 부르지 않는다(12/5): JS 응답이 해제된 객체로 돌아오며 앱이 꺼진 충돌이 App Store 에 쌓였다
+  // (webview_flutter_wkwebview · swift_abortRetainUnowned · 원인은 추정). 아이폰은 웹의 visibilitychange 에 맡긴다.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (defaultTargetPlatform == TargetPlatform.iOS) return;
     final js = state == AppLifecycleState.resumed
         ? 'window.kjResume && kjResume()'
         : 'window.kjPause && kjPause()';

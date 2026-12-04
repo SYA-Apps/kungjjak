@@ -3,7 +3,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'ad_service.dart';
 
-/// 하단 배너 광고. 웹·아이폰·미지원에선 아무것도 그리지 않는다(빈 위젯).
+/// 하단 배너 광고. 웹·미지원 기기에선 아무것도 그리지 않는다(빈 위젯).
 class BannerAdWidget extends StatefulWidget {
   const BannerAdWidget({super.key});
 
