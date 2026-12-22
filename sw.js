@@ -1,6 +1,6 @@
 /* 쿵짝 서비스워커 — 오프라인 지원.
    게임 파일을 바꾸면 CACHE 버전을 올려야 새 파일이 적용된다. */
-const CACHE = 'kungjjak-v68';  /* 화면이 가려지면 게임 타이머·쿵봇 멈춤, 돌아오면 이어서 */
+const CACHE = 'kungjjak-v69';  /* 아이패드 큰 화면 정리 · 문구(화면 하나로) · 아이폰 안내에 App Store */
 const ASSETS = [
   './', './index.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png',
