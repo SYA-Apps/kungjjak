@@ -2,6 +2,7 @@
 
 미국 · 영국 · 캐나다 · 호주에 처음 열 때 콘솔 「스토어 등록정보 → 번역 추가 → English (United States) – en-US」 에 넣을 글.
 한국어판(`docs/스토어-등록정보.md`)과 같은 사실만 적었다. 2026-10-03 초안.
+📌 2026-12-26: 짧은 설명 · 자세한 설명을 콘솔에 제출한 글과 맞췄다(「one screen」).
 
 ## ⚠ 넣기 전에
 
@@ -27,15 +28,15 @@ Tap Pals - 2 Player Mini Games
 ## Short description (80 characters max)
 
 ```
-10 mini games for two, played face to face on one phone. No internet needed.
+10 mini games for two, face to face on one screen. No account needed.
 ```
 
 ## Full description (4000 characters max)
 
 ```
-All you need is one phone.
+Two players, one screen. All you need is one phone or tablet.
 
-Put the phone between you and sit face to face. The screen splits in two, and the top half
+Put it between you and sit face to face. The screen splits in two, and the top half
 is turned around so the person across from you sees it the right way up. Each player just
 taps their own side.
 
@@ -60,16 +61,20 @@ Can't decide what to play? Pick "Random" and you'll switch to a different game a
 Each game is marked Easy, Normal or Hard. Some test your reflexes, others make you think.
 
 
-■ Nothing else needed
+■ Simple to start
 
-· Works without an internet connection. On a plane, on the subway.
+· The games work without an internet connection. On a plane, on the subway.
 · No account, no sign-in.
-· Asks for no permissions at all.
-· Currently no ads.
 · Nothing to buy inside the app.
-· Collects no personal information.
+· Tap Pals itself does not collect personal information.
 
-The current version works without the internet permission.
+
+■ About the ad
+
+· One small ad (banner) line appears below the game screen. It does not cover the game.
+· The app uses the internet permission only to load the ad. It is the only permission it asks for.
+· The ad is shown by Google AdMob, and device information may be sent to the ad provider. Details are in the privacy policy.
+· The app does not use the advertising ID.
 
 
 ■ Good for
@@ -85,7 +90,7 @@ A round takes from a few seconds to a few minutes.
 ■ Good to know
 
 · On your own? Play against Robo Tap, our robot player, set to Easy, Normal or Hard.
-· Hold the phone upright (portrait), not sideways.
+· Hold a phone upright (portrait). Tablets also work in landscape.
 · Intended for ages 13 and over.
 · The app follows your phone's language (English or Korean). You can switch on the first screen.
 
