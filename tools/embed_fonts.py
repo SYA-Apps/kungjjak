@@ -70,6 +70,8 @@ def fetch(path):
     """원본 ttf 를 내려받아 캐시에 둔다."""
     if path.startswith('local:'):
         local = path[6:]
+        if not os.path.exists(local):      # 맥에는 C: 가 없다 — 옆 저장소(콕콕단어)의 같은 파일을 쓴다
+            local = os.path.join(ROOT, '..', 'wordbook', 'assets', 'fonts', os.path.basename(local))
         if not os.path.exists(local):
             sys.exit('공용 글꼴이 없다: ' + local)
         return local
