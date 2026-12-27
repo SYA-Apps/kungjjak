@@ -3,6 +3,7 @@
 미국 · 영국 · 캐나다 · 호주에 처음 열 때 콘솔 「스토어 등록정보 → 번역 추가 → English (United States) – en-US」 에 넣을 글.
 한국어판(`docs/스토어-등록정보.md`)과 같은 사실만 적었다. 2026-10-03 초안.
 📌 2026-12-26: 짧은 설명 · 자세한 설명을 콘솔에 제출한 글과 맞췄다(「one screen」).
+📌 2026-12-27: 게임 12개(Hockey · Memory Cards)로 바꿔 1.0.5(11)과 함께 제출했다.
 
 ## ⚠ 넣기 전에
 
@@ -28,7 +29,7 @@ Tap Pals - 2 Player Mini Games
 ## Short description (80 characters max)
 
 ```
-10 mini games for two, face to face on one screen. No account needed.
+12 mini games for two, face to face on one screen. No account needed.
 ```
 
 ## Full description (4000 characters max)
@@ -45,7 +46,7 @@ The first to reach the target score wins. Choose 5, 10, 15 or 20 points.
 Can't decide what to play? Pick "Random" and you'll switch to a different game after every point.
 
 
-■ 10 mini games
+■ 12 mini games
 
 ⚡ Flash - Tap first when the light turns yellow
 🎨 Color Trap - Pick the ink color, not the word
@@ -57,6 +58,8 @@ Can't decide what to play? Pick "Random" and you'll switch to a different game a
 💣 Bomb Relay - Pass it on before it blows
 👊 Tap Race - Tap more in 5 seconds
 🚩 Dots and Boxes - Draw lines, claim the boxes
+🏒 Hockey - Slide your mallet and score in the far goal
+🃏 Memory Cards - Take turns flipping two, find the pairs
 
 Each game is marked Easy, Normal or Hard. Some test your reflexes, others make you think.
 
