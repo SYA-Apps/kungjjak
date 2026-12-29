@@ -423,6 +423,11 @@ button.soundtip{border:none;font-family:inherit;text-align:left;cursor:pointer}
 #sideB{bottom:12px;left:62px}
 #sideA:active{transform:rotate(180deg) translateY(2px);box-shadow:none}
 #sideB:active{transform:translateY(2px);box-shadow:none}
+/* 폰에서는 홈 단추 옆에 두면 가운데 문구(«먼저 누르기»)를 가린다 → 홈 단추 바로 위로(2026-12-29 사용자 3-1) */
+@media (max-width:599px){
+  #sideA{top:62px;right:12px}
+  #sideB{bottom:62px;left:12px}
+}
 
 /* ---------- 메뉴: 내기 점수 고르기 ---------- */
 /* 누가 쿵이고 누가 짝인지 — 색으로만 묶는다.
