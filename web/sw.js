@@ -1,11 +1,11 @@
 /* 쿵짝 서비스워커 — 오프라인 지원.
    게임 파일을 바꾸면 CACHE 버전을 올려야 새 파일이 적용된다. */
-const CACHE = 'kungjjak-v70';  /* 하키 · 기억 카드 · 새 게임 소식 */
+const CACHE = 'kungjjak-v71';  /* 일본어 */
 const ASSETS = [
   './', './index.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
-  './privacy.html', './privacy-en.html'
+  './privacy.html', './privacy-en.html', './privacy-ja.html'
 ];
 
 self.addEventListener('install', e => {

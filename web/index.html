@@ -44,6 +44,12 @@
   --display:'Jua','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;
   --body:'Gowun Dodum','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;
 }
+/* 일본어 — 넣어 둔 글꼴엔 가나·한자가 없다. 기기의 둥근 글꼴(아이폰·맥)로, 없으면 기기 기본 일본어 글꼴로 그린다 */
+:root:lang(ja){
+  --display:'Jua','Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;
+  --body:'Gowun Dodum','Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;
+}
+:lang(ja) #news .pick span{word-break:normal}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* 문서 자체는 절대 스크롤되지 않는다 — 화면 전체는 #app(position:fixed) 이 채우고,
    스크롤이 필요한 것은 #menu 안에서만 한다. overflow 를 안 막으면 안드로이드 웹뷰가
@@ -887,22 +893,22 @@ function face(mood, color, robot){
 }
 
 /* =========================================================
-   0. 말 — 한국어 / 영어 (2026-10-03 해외판)
-   기기·브라우저 언어가 ko 면 한국어, 그 밖은 영어. 메뉴의 「English / 한국어」 로 바꾼다.
+   0. 말 — 한국어 / 영어 (2026-10-03 해외판) / 일본어 (2026-12-29)
+   기기·브라우저 언어가 ko 면 한국어, ja 면 일본어, 그 밖은 영어. 메뉴의 언어 단추로 차례로 바꾼다.
    🔒 기기에 저장하지 않는다 — 방침이 «localStorage·쿠키를 쓰지 않는다» 고 약속하고 있다.
       그래서 바꾼 언어는 그 판에서만 가고, 다시 켜면 기기 언어로 돌아온다(내기 점수와 같은 규칙).
-   ?lang=en / ?lang=ko 를 붙이면 그 언어로 연다(영어 스크린샷용).
+   ?lang=en / ?lang=ko / ?lang=ja 를 붙이면 그 언어로 연다(영어 스크린샷용).
    ========================================================= */
 let LANG = (() => {
-  const q = /[?&]lang=(en|ko)\b/.exec(location.search);
+  const q = /[?&]lang=(en|ko|ja)\b/.exec(location.search);
   if (q) return q[1];
   const l = ((navigator.languages && navigator.languages[0]) || navigator.language || 'ko').toLowerCase();
-  return l.startsWith('ko') ? 'ko' : 'en';
+  return l.startsWith('ko') ? 'ko' : l.startsWith('ja') ? 'ja' : 'en';
 })();
-const T = (ko, en) => LANG === 'en' ? en : ko;
+const T = (ko, en, ja) => LANG === 'en' ? en : LANG === 'ja' ? ja : ko;
 /** 플레이어 이름 — 한국어는 쿵(민트)/짝(코랄) → 로고 «쿵짝», 영어는 Tap(민트)/Pal(코랄) → 로고 «Tap Pals»
     (2026-10-03 사용자 «쿵/짝 이름도 tap pal 로». 그전엔 Tip/Tap) */
-const PN = p => p === 'A' ? (CPU.on ? T('쿵봇', 'Robo Tap') : T('쿵', 'Tap')) : T('짝', 'Pal');
+const PN = p => p === 'A' ? (CPU.on ? T('쿵봇', 'Robo Tap', 'ロボタップ') : T('쿵', 'Tap', 'タップ')) : T('짝', 'Pal', 'パル');
 
 /* =========================================================
    1-2. 소리 — 음원 파일 없이 코드로 만든다 (용량 0)
@@ -1142,7 +1148,7 @@ const Music = (() => {
    ========================================================= */
 // 첫 화면에서 고르는 내기 점수. 2026-09-02 테스터 의견으로 넓혔다(전에는 1·2·3·5·7·10).
 // 한 판이 몇 초~몇 분이라 3점은 너무 빨리 끝난다는 의견이었다.
-const LEVEL = { get 1(){ return T('쉬움','Easy'); }, get 2(){ return T('보통','Normal'); }, get 3(){ return T('어려움','Hard'); } };   // 게임 카드에 붙는 난이도 글자
+const LEVEL = { get 1(){ return T('쉬움','Easy', 'やさしい'); }, get 2(){ return T('보통','Normal', 'ふつう'); }, get 3(){ return T('어려움','Hard', 'むずかしい'); } };   // 게임 카드에 붙는 난이도 글자
 const WIN_CHOICES = [5, 10, 15, 20];
 let winScore = 10;
 const COLOR = { A:'var(--a)', B:'var(--b)' };
@@ -1336,7 +1342,7 @@ function sharedFirstHint(isShared){
   if (!isShared || sharedHintSeen) return;
   sharedHintSeen = true;
   const box = document.getElementById('sharedHint');
-  const msg = T('가운데 판을 둘이 함께 보는 게임이에요', 'Both of you look at the board in the middle');
+  const msg = T('가운데 판을 둘이 함께 보는 게임이에요', 'Both of you look at the board in the middle', '真ん中の盤を2人でいっしょに見るゲームです');
   box.children[0].textContent = msg;
   box.children[1].textContent = msg;
   box.hidden = false;
@@ -1355,8 +1361,8 @@ function stopGame(){
 function finish(winner){
   stopGame();
   el('#resFace').innerHTML = face('win', HEX[winner], CPU.on && winner === 'A');
-  el('#resWho').textContent = !CPU.on ? T(PN(winner) + ' 승리', PN(winner) + ' wins')
-    : winner === 'B' ? T('내가 이겼다', 'You win') : T('쿵봇 승리', 'Robo Tap wins');
+  el('#resWho').textContent = !CPU.on ? T(PN(winner) + ' 승리', PN(winner) + ' wins', PN(winner) + 'の勝ち')
+    : winner === 'B' ? T('내가 이겼다', 'You win', 'あなたの勝ち') : T('쿵봇 승리', 'Robo Tap wins', 'ロボタップの勝ち');
   el('#resScore').textContent = `${score.A} : ${score.B}`;
   show('result');
 }
@@ -1366,9 +1372,9 @@ function finish(winner){
    ========================================================= */
 const GAMES = {
   reaction: {
-    get name(){ return T('번쩍', 'Flash'); },
+    get name(){ return T('번쩍', 'Flash', 'ピカッ'); },
     icon: '⚡',
-    get desc(){ return T('노란불이 켜지면 먼저 탭하세요', 'Tap first when the light turns yellow'); },
+    get desc(){ return T('노란불이 켜지면 먼저 탭하세요', 'Tap first when the light turns yellow', '黄色く光ったら先にタップ'); },
     level: 1,
     start(ctx){
       let phase = 'idle';      // idle | wait | go | pause
@@ -1378,7 +1384,7 @@ const GAMES = {
       function round(){
         phase = 'wait';
         ctx.setSignal(false);
-        ctx.both(p => { ctx.setFace(p,'tense'); ctx.setCaption(p,T('기다려', 'Wait')); ctx.setInfo(p,''); });
+        ctx.both(p => { ctx.setFace(p,'tense'); ctx.setCaption(p,T('기다려', 'Wait', '待って')); ctx.setInfo(p,''); });
         const delay = 1500 + Math.random() * 3000;
         plannedGo = performance.now() + delay;
         CPU.clear();
@@ -1392,7 +1398,7 @@ const GAMES = {
           phase = 'go';
           goAt = performance.now();
           ctx.setSignal(true);
-          ctx.both(p => { ctx.setFace(p,'alert'); ctx.setCaption(p,T('지금!', 'Now!')); });
+          ctx.both(p => { ctx.setFace(p,'alert'); ctx.setCaption(p,T('지금!', 'Now!', '今だ!')); });
         }, delay);
       }
 
@@ -1404,10 +1410,10 @@ const GAMES = {
           phase = 'pause';
           const early = ((plannedGo - performance.now()) / 1000).toFixed(1);
           ctx.judge(p, false);
-          ctx.setFace(p,'foul'); ctx.setCaption(p,T('너무 빨라', 'Too soon'));
-          ctx.setInfo(p, T(`신호보다 <b>${early}초</b> 먼저 눌렀다`, `Tapped <b>${early}s</b> too soon`));
-          ctx.setFace(o,'win');  ctx.setCaption(o,T('한 점', 'Point!'));
-          ctx.setInfo(o, T(`상대가 <b>${early}초</b> 먼저 눌렀다`, `Rival tapped <b>${early}s</b> too soon`));
+          ctx.setFace(p,'foul'); ctx.setCaption(p,T('너무 빨라', 'Too soon', '早すぎ!'));
+          ctx.setInfo(p, T(`신호보다 <b>${early}초</b> 먼저 눌렀다`, `Tapped <b>${early}s</b> too soon`, `合図より<b>${early}秒</b>早かった`));
+          ctx.setFace(o,'win');  ctx.setCaption(o,T('한 점', 'Point!', '1点!'));
+          ctx.setInfo(o, T(`상대가 <b>${early}초</b> 먼저 눌렀다`, `Rival tapped <b>${early}s</b> too soon`, `相手が<b>${early}秒</b>早く押した`));
           next(ctx.award(o));
 
         } else if (phase === 'go'){                  // 성공
@@ -1415,8 +1421,8 @@ const GAMES = {
           phase = 'pause';
           ctx.setSignal(false);
           ctx.judge(p, true);
-          ctx.setFace(p,'win');  ctx.setCaption(p,T('한 점', 'Point!'));  ctx.setInfo(p, `<b>${ms}</b>ms`);
-          ctx.setFace(o,'lose'); ctx.setCaption(o,T('놓쳤다', 'Missed')); ctx.setInfo(o, T(`상대 <b>${ms}</b>ms`, `Rival <b>${ms}</b>ms`));
+          ctx.setFace(p,'win');  ctx.setCaption(p,T('한 점', 'Point!', '1点!'));  ctx.setInfo(p, `<b>${ms}</b>ms`);
+          ctx.setFace(o,'lose'); ctx.setCaption(o,T('놓쳤다', 'Missed', '逃した')); ctx.setInfo(o, T(`상대 <b>${ms}</b>ms`, `Rival <b>${ms}</b>ms`, `相手 <b>${ms}</b>ms`));
           next(ctx.award(p));
         }
       }
@@ -1433,7 +1439,7 @@ const GAMES = {
       });
 
       // 시작 안내
-      ctx.both(p => { ctx.setFace(p,'calm'); ctx.setCaption(p,T('준비', 'Ready')); ctx.setInfo(p,''); });
+      ctx.both(p => { ctx.setFace(p,'calm'); ctx.setCaption(p,T('준비', 'Ready', '用意')); ctx.setInfo(p,''); });
       timer = setTimeout(round, 1200);
 
       return function stop(){
@@ -1448,19 +1454,19 @@ const GAMES = {
    3-2. 게임 2 — 색깔 함정
    ========================================================= */
 const PALETTE = [
-  { key:'red',    get label(){ return T('빨강','Red'); }, hex:'#E8544B' },
-  { key:'blue',   get label(){ return T('파랑','Blue'); }, hex:'#4B8BE8' },
-  { key:'green',  get label(){ return T('초록','Green'); }, hex:'#3FB477' },
-  { key:'yellow', get label(){ return T('노랑','Yellow'); }, hex:'#F2B705' }
+  { key:'red',    get label(){ return T('빨강','Red', '赤'); }, hex:'#E8544B' },
+  { key:'blue',   get label(){ return T('파랑','Blue', '青'); }, hex:'#4B8BE8' },
+  { key:'green',  get label(){ return T('초록','Green', '緑'); }, hex:'#3FB477' },
+  { key:'yellow', get label(){ return T('노랑','Yellow', '黄'); }, hex:'#F2B705' }
 ];
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = arr => arr.map(v => [Math.random(), v])
                           .sort((x, y) => x[0] - y[0]).map(v => v[1]);
 
 GAMES.stroop = {
-  get name(){ return T('색깔 함정', 'Color Trap'); },
+  get name(){ return T('색깔 함정', 'Color Trap', '色のワナ'); },
   icon: '🎨',
-  get desc(){ return T('글자 말고 글자 색을 맞히세요', 'Pick the ink color, not the word'); },
+  get desc(){ return T('글자 말고 글자 색을 맞히세요', 'Pick the ink color, not the word', '文字ではなく、文字の色を当てよう'); },
   level: 2,
   start(ctx){
     let answer = null, live = false, timer = null;
@@ -1483,7 +1489,7 @@ GAMES.stroop = {
       ctx.both(p => {
         ctx.setFace(p, null);
         ctx.setPanel(p, html);
-        ctx.setCaption(p, T('글자 색은?', 'Ink color?'));
+        ctx.setCaption(p, T('글자 색은?', 'Ink color?', '文字の色は?'));
         ctx.setInfo(p, '');
       });
       CPU.clear();
@@ -1500,16 +1506,16 @@ GAMES.stroop = {
 
       const hex = k => PALETTE.find(c => c.key === k).hex;
       const chip = k => `<i class="chip-c" style="background:${hex(k)}"></i>`;
-      const shown = T(`누름 ${chip(key)} · 정답 ${chip(answer)}`, `Tapped ${chip(key)} · Answer ${chip(answer)}`);
+      const shown = T(`누름 ${chip(key)} · 정답 ${chip(answer)}`, `Tapped ${chip(key)} · Answer ${chip(answer)}`, `押した色 ${chip(key)} · 正解 ${chip(answer)}`);
 
       ctx.judge(p, ok);
       if (ok){
-        ctx.setFace(p,'win');  ctx.setCaption(p,T('정답', 'Right!'));
-        ctx.setFace(o,'lose'); ctx.setCaption(o,T('한 발 늦었다', 'Too slow'));
+        ctx.setFace(p,'win');  ctx.setCaption(p,T('정답', 'Right!', '正解'));
+        ctx.setFace(o,'lose'); ctx.setCaption(o,T('한 발 늦었다', 'Too slow', '一歩遅かった'));
       } else {
         // 틀려도 상대에게 점수를 주지 않는다 (2026-09-02 테스터 의견)
-        ctx.setFace(p,'foul'); ctx.setCaption(p,T('글자에 속았다', 'Fooled by the word'));
-        ctx.setFace(o,'calm'); ctx.setCaption(o,T('다음 판', 'Next round'));
+        ctx.setFace(p,'foul'); ctx.setCaption(p,T('글자에 속았다', 'Fooled by the word', '文字にだまされた'));
+        ctx.setFace(o,'calm'); ctx.setCaption(o,T('다음 판', 'Next round', '次の勝負'));
       }
       ctx.both(q => ctx.setInfo(q, shown));   // 양쪽 다 확인할 수 있게
       next(ok ? ctx.award(p) : false);
@@ -1531,7 +1537,7 @@ GAMES.stroop = {
       halves[p].addEventListener('pointerdown', handlers[p]);
     });
 
-    ctx.both(p => { ctx.setFace(p,'calm'); ctx.setCaption(p,T('준비', 'Ready')); ctx.setInfo(p,''); });
+    ctx.both(p => { ctx.setFace(p,'calm'); ctx.setCaption(p,T('준비', 'Ready', '用意')); ctx.setInfo(p,''); });
     timer = setTimeout(deal, 1200);
 
     return function stop(){
@@ -1550,9 +1556,9 @@ GAMES.stroop = {
    세 장을 골랐을 때 네 성질이 각각 "모두 같거나 모두 다르면" 성립.
    ========================================================= */
 GAMES.trio = {
-  get name(){ return T('삼총사', 'Trio'); },
+  get name(){ return T('삼총사', 'Trio', 'トリオ'); },
   icon: '🔺',
-  get desc(){ return T('네 성질이 다 같거나 다 다른 3장', '3 cards, each trait all same or all different'); },
+  get desc(){ return T('네 성질이 다 같거나 다 다른 3장', '3 cards, each trait all same or all different', '4つの特徴が、全部同じか全部違う3枚'); },
   level: 3,
   layout: 'shared',
   start(ctx){
@@ -1624,7 +1630,7 @@ GAMES.trio = {
         const b = ctx.side(q);
         b.dataset.on  = agree[q] ? '1' : '';
         b.disabled    = !!(claimer || paused);
-        b.textContent = agree[q] ? T('🔄 기다리는 중', '🔄 Waiting') : T('🔄 다시 뽑기', '🔄 New deal');
+        b.textContent = agree[q] ? T('🔄 기다리는 중', '🔄 Waiting', '🔄 待っています') : T('🔄 다시 뽑기', '🔄 New deal', '🔄 配り直す');
       });
     }
 
@@ -1649,7 +1655,7 @@ GAMES.trio = {
       clearInterval(tick);
       ctx.both(p => {
         ctx.lock(p, false);
-        ctx.setFace(p, 'calm'); ctx.setCaption(p, T('먼저 누르기', 'Buzz first')); ctx.setInfo(p, '');
+        ctx.setFace(p, 'calm'); ctx.setCaption(p, T('먼저 누르기', 'Buzz first', '先に押そう')); ctx.setInfo(p, '');
       });
       render();
       cpuPlan();
@@ -1689,12 +1695,12 @@ GAMES.trio = {
       agree = { A:false, B:false };        // 버저를 누른 순간 남은 합의는 낡은 것
       const o = ctx.other(p);
       ctx.lock(o, true);
-      ctx.setFace(p, 'tense'); ctx.setCaption(p, T('세 장 고르기', 'Pick 3 cards')); ctx.setInfo(p, left + T('초', 's'));
-      ctx.setFace(o, 'calm');  ctx.setCaption(o, T('대기', 'Wait'));        ctx.setInfo(o, '');
+      ctx.setFace(p, 'tense'); ctx.setCaption(p, T('세 장 고르기', 'Pick 3 cards', '3枚選ぼう')); ctx.setInfo(p, left + T('초', 's', '秒'));
+      ctx.setFace(o, 'calm');  ctx.setCaption(o, T('대기', 'Wait', '待機'));        ctx.setInfo(o, '');
       clearInterval(tick);
       tick = setInterval(() => {
         if (--left <= 0) { timeUp(); return; }
-        ctx.setInfo(p, left + T('초', 's'));
+        ctx.setInfo(p, left + T('초', 's', '秒'));
       }, 1000);
       render();
     }
@@ -1707,7 +1713,7 @@ GAMES.trio = {
       render();
       if (sel.length === 3){
         const [a,b,c] = sel.map(x => board[x]);
-        isTrio(a,b,c) ? resolve() : missed(T('삼총사가 아니야', 'Not a trio'));
+        isTrio(a,b,c) ? resolve() : missed(T('삼총사가 아니야', 'Not a trio', 'トリオじゃない'));
       }
     }
 
@@ -1722,7 +1728,7 @@ GAMES.trio = {
       later(() => {
         if (claimer !== p || paused) return;        // 그 사이 시간이 끝났으면 그만
         sel = []; verdict = null;
-        ctx.setFace(p, 'tense'); ctx.setCaption(p, T('세 장 고르기', 'Pick 3 cards'));
+        ctx.setFace(p, 'tense'); ctx.setCaption(p, T('세 장 고르기', 'Pick 3 cards', '3枚選ぼう'));
         render();
       }, 800);
     }
@@ -1733,8 +1739,8 @@ GAMES.trio = {
       paused = true;
       const p = claimer, o = ctx.other(p);
       ctx.judge(p, false);
-      ctx.setFace(p, 'foul'); ctx.setCaption(p, T('시간 초과', 'Time\'s up')); ctx.setInfo(p, '');
-      ctx.setFace(o, 'calm'); ctx.setCaption(o, T('다음 판', 'Next round'));   ctx.setInfo(o, '');
+      ctx.setFace(p, 'foul'); ctx.setCaption(p, T('시간 초과', 'Time\'s up', '時間切れ')); ctx.setInfo(p, '');
+      ctx.setFace(o, 'calm'); ctx.setCaption(o, T('다음 판', 'Next round', '次の勝負'));   ctx.setInfo(o, '');
       claimer = null;
       render();
       later(open, 1500);
@@ -1747,8 +1753,8 @@ GAMES.trio = {
       const p = claimer, o = ctx.other(p);
 
       ctx.judge(p, true);
-      ctx.setFace(p,'win');  ctx.setCaption(p,T('찾았다', 'Found it')); ctx.setInfo(p,'');
-      ctx.setFace(o,'lose'); ctx.setCaption(o,T('아쉽다', 'So close')); ctx.setInfo(o,'');
+      ctx.setFace(p,'win');  ctx.setCaption(p,T('찾았다', 'Found it', '見つけた')); ctx.setInfo(p,'');
+      ctx.setFace(o,'lose'); ctx.setCaption(o,T('아쉽다', 'So close', 'おしい')); ctx.setInfo(o,'');
 
       claimer = null;
       render();                                  // 고른 카드가 초록으로 남는다
@@ -1775,7 +1781,7 @@ GAMES.trio = {
       handlers[p] = e => { e.preventDefault(); claim(p); };
       ctx.half(p).addEventListener('pointerdown', handlers[p]);
 
-      ctx.setSide(p, T('🔄 다시 뽑기', '🔄 New deal'));
+      ctx.setSide(p, T('🔄 다시 뽑기', '🔄 New deal', '🔄 配り直す'));
       sideHandlers[p] = e => { e.preventDefault(); toggleAgree(p); };
       ctx.side(p).addEventListener('pointerdown', sideHandlers[p]);
     });
@@ -1841,9 +1847,9 @@ const ICON = [
 ];
 
 GAMES.match = {
-  get name(){ return T('같은 그림 찾기', 'Spot the Match'); },
+  get name(){ return T('같은 그림 찾기', 'Spot the Match', '同じ絵さがし'); },
   icon: '🔍',
-  get desc(){ return T('두 원판에 겹치는 그림은 딱 하나', 'Exactly one picture is on both discs'); },
+  get desc(){ return T('두 원판에 겹치는 그림은 딱 하나', 'Exactly one picture is on both discs', '2つの円に共通する絵はひとつだけ'); },
   level: 2,
   layout: 'shared',
   start(ctx){
@@ -1899,7 +1905,7 @@ GAMES.match = {
       clearInterval(tick);
       ctx.both(p => {
         ctx.lock(p, false);
-        ctx.setFace(p,'calm'); ctx.setCaption(p,T('먼저 누르기', 'Buzz first')); ctx.setInfo(p,'');
+        ctx.setFace(p,'calm'); ctx.setCaption(p,T('먼저 누르기', 'Buzz first', '先に押そう')); ctx.setInfo(p,'');
       });
       cpuPlan();
     }
@@ -1924,12 +1930,12 @@ GAMES.match = {
       claimer = p; left = LIMIT;
       const o = ctx.other(p);
       ctx.lock(o, true);
-      ctx.setFace(p,'tense'); ctx.setCaption(p,T('그림 탭', 'Tap the picture')); ctx.setInfo(p, left + T('초', 's'));
-      ctx.setFace(o,'calm');  ctx.setCaption(o,T('대기', 'Wait'));   ctx.setInfo(o,'');
+      ctx.setFace(p,'tense'); ctx.setCaption(p,T('그림 탭', 'Tap the picture', '絵をタップ')); ctx.setInfo(p, left + T('초', 's', '秒'));
+      ctx.setFace(o,'calm');  ctx.setCaption(o,T('대기', 'Wait', '待機'));   ctx.setInfo(o,'');
       clearInterval(tick);
       tick = setInterval(() => {
         if (--left <= 0) { timeUp(); return; }
-        ctx.setInfo(p, left + T('초', 's'));
+        ctx.setInfo(p, left + T('초', 's', '秒'));
       }, 1000);
     }
 
@@ -1943,14 +1949,14 @@ GAMES.match = {
     function missed(picked){
       const p = claimer;
       ctx.judge(p, false);
-      ctx.setFace(p, 'foul'); ctx.setCaption(p, T('그건 아니야', 'Not that one'));
+      ctx.setFace(p, 'foul'); ctx.setCaption(p, T('그건 아니야', 'Not that one', 'それじゃない'));
       ctx.board().querySelectorAll('.sym').forEach(el2 => {
         if (Number(el2.dataset.s) === picked) el2.classList.add('bad');
       });
       later(() => {
         if (claimer !== p || paused) return;         // 그 사이 시간이 끝났으면 그만
         ctx.board().querySelectorAll('.sym.bad').forEach(el2 => el2.classList.remove('bad'));
-        ctx.setFace(p, 'tense'); ctx.setCaption(p, T('그림 탭', 'Tap the picture'));
+        ctx.setFace(p, 'tense'); ctx.setCaption(p, T('그림 탭', 'Tap the picture', '絵をタップ'));
       }, 800);
     }
 
@@ -1961,9 +1967,9 @@ GAMES.match = {
       const p = claimer, o = ctx.other(p);
       markDiscs(null);
       ctx.judge(p, false);
-      ctx.setFace(p,'foul'); ctx.setCaption(p,T('시간 초과', 'Time\'s up'));
-      ctx.setFace(o,'calm'); ctx.setCaption(o,T('다음 판', 'Next round'));
-      ctx.both(q => ctx.setInfo(q, T(`정답 ${chip(common)}`, `Answer ${chip(common)}`)));
+      ctx.setFace(p,'foul'); ctx.setCaption(p,T('시간 초과', 'Time\'s up', '時間切れ'));
+      ctx.setFace(o,'calm'); ctx.setCaption(o,T('다음 판', 'Next round', '次の勝負'));
+      ctx.both(q => ctx.setInfo(q, T(`정답 ${chip(common)}`, `Answer ${chip(common)}`, `正解 ${chip(common)}`)));
       claimer = null;
       later(() => { deal(); open(); }, 1700);
     }
@@ -1984,9 +1990,9 @@ GAMES.match = {
 
       markDiscs(picked);
       ctx.judge(p, true);
-      ctx.setFace(p,'win');  ctx.setCaption(p,T('찾았다', 'Found it'));
-      ctx.setFace(o,'lose'); ctx.setCaption(o,T('아쉽다', 'So close'));
-      ctx.both(q => ctx.setInfo(q, T(`정답 ${chip(common)}`, `Answer ${chip(common)}`)));
+      ctx.setFace(p,'win');  ctx.setCaption(p,T('찾았다', 'Found it', '見つけた'));
+      ctx.setFace(o,'lose'); ctx.setCaption(o,T('아쉽다', 'So close', 'おしい'));
+      ctx.both(q => ctx.setInfo(q, T(`정답 ${chip(common)}`, `Answer ${chip(common)}`, `正解 ${chip(common)}`)));
 
       claimer = null;
       if (ctx.award(p)) return;
@@ -2048,9 +2054,9 @@ GAMES.match = {
    그림은 주사위 눈 배치라 180도 돌려도 개수가 같게 보인다.
    ========================================================= */
 GAMES.five = {
-  get name(){ return T('딱 다섯', 'Exactly Five'); },
+  get name(){ return T('딱 다섯', 'Exactly Five', 'ぴったり5'); },
   icon: '🍒',
-  get desc(){ return T('같은 그림, 개수 합이 딱 5일 때만', 'Same picture, and the counts add up to 5'); },
+  get desc(){ return T('같은 그림, 개수 합이 딱 5일 때만', 'Same picture, and the counts add up to 5', '同じ絵で、数の合計が5のときだけ'); },
   level: 3,
   layout: 'shared',
   start(ctx){
@@ -2096,9 +2102,9 @@ GAMES.five = {
       clearTimeout(span);
       span = setTimeout(() => {
         live = false;
-        if (hit) ctx.both(q => ctx.setCaption(q, T('방금 다섯이었다', 'That was five')));
+        if (hit) ctx.both(q => ctx.setCaption(q, T('방금 다섯이었다', 'That was five', '今のが5だった')));
         timer = setTimeout(() => {
-          if (hit) ctx.both(q => ctx.setCaption(q, T('준비', 'Ready')));
+          if (hit) ctx.both(q => ctx.setCaption(q, T('준비', 'Ready', '用意')));
           deal();
         }, hit ? 900 : 240);
       }, SHOW);
@@ -2111,16 +2117,16 @@ GAMES.five = {
       const o = ctx.other(p), ok = hit;
       ctx.judge(p, ok);
       if (ok){
-        ctx.setFace(p,'win');  ctx.setCaption(p,T('딱 다섯', 'Five!'));
-        ctx.setFace(o,'lose'); ctx.setCaption(o,T('한 발 늦었다', 'Too slow'));
+        ctx.setFace(p,'win');  ctx.setCaption(p,T('딱 다섯', 'Five!', 'ぴったり5'));
+        ctx.setFace(o,'lose'); ctx.setCaption(o,T('한 발 늦었다', 'Too slow', '一歩遅かった'));
       } else {
         // 틀려도 상대에게 점수를 주지 않는다 (2026-09-02 테스터 의견)
-        ctx.setFace(p,'foul'); ctx.setCaption(p,T('다섯이 아니야', 'Not five'));
-        ctx.setFace(o,'calm'); ctx.setCaption(o,T('다음 판', 'Next round'));
+        ctx.setFace(p,'foul'); ctx.setCaption(p,T('다섯이 아니야', 'Not five', '5じゃない'));
+        ctx.setFace(o,'calm'); ctx.setCaption(o,T('다음 판', 'Next round', '次の勝負'));
       }
       if (ok && ctx.award(p)) return;
       timer = setTimeout(() => {
-        ctx.both(q => { ctx.setFace(q,'calm'); ctx.setCaption(q,T('준비', 'Ready')); });
+        ctx.both(q => { ctx.setFace(q,'calm'); ctx.setCaption(q,T('준비', 'Ready', '用意')); });
         deal();
       }, 1700);
     }
@@ -2131,7 +2137,7 @@ GAMES.five = {
       ctx.half(p).addEventListener('pointerdown', handlers[p]);
     });
 
-    ctx.both(p => { ctx.setFace(p,'calm'); ctx.setCaption(p,T('준비', 'Ready')); ctx.setInfo(p,''); });
+    ctx.both(p => { ctx.setFace(p,'calm'); ctx.setCaption(p,T('준비', 'Ready', '用意')); ctx.setInfo(p,''); });
     timer = setTimeout(deal, 1100);
 
     return function stop(){
@@ -2149,14 +2155,14 @@ GAMES.five = {
    정답/오답 표시(초록·빨강)와 헷갈리지 않도록 파랑·주황을 쓴다.
    ========================================================= */
 GAMES.flip = {
-  get name(){ return T('오락가락', 'Flip-Flop'); },
+  get name(){ return T('오락가락', 'Flip-Flop', 'くるくるチェンジ'); },
   icon: '🔄',
-  get desc(){ return T('이번 판에 정한 색만 누르세요', 'Tap only on this round\'s color'); },
+  get desc(){ return T('이번 판에 정한 색만 누르세요', 'Tap only on this round\'s color', '今回決まった色だけ押そう'); },
   level: 2,
   start(ctx){
     const HUE = {
-      blue  : { get label(){ return T('파랑','Blue'); }, hex:'#4B8BE8' },
-      orange: { get label(){ return T('주황','Orange'); }, hex:'#F2994A' }
+      blue  : { get label(){ return T('파랑','Blue', '青'); }, hex:'#4B8BE8' },
+      orange: { get label(){ return T('주황','Orange', 'オレンジ'); }, hex:'#F2994A' }
     };
     const KEYS = ['blue', 'orange'];
     const blank = '<div class="disc" style="background:var(--mute)"></div>';
@@ -2171,7 +2177,7 @@ GAMES.flip = {
       ctx.both(p => {
         ctx.setFace(p, null);
         ctx.setPanel(p, blank);
-        ctx.setCaption(p, T(HUE[target].label + '에 누르기', 'Tap on ' + HUE[target].label));
+        ctx.setCaption(p, T(HUE[target].label + '에 누르기', 'Tap on ' + HUE[target].label, HUE[target].label + 'で押そう'));
         ctx.setInfo(p, '');
       });
       timer = setTimeout(cycle, 1900);
@@ -2202,19 +2208,19 @@ GAMES.flip = {
       const o = ctx.other(p);
       const ok = (shown === target);
       const note = shown === null
-        ? T('아무 색도 없을 때 눌렀다', 'Tapped with no color')
+        ? T('아무 색도 없을 때 눌렀다', 'Tapped with no color', '色が出ていないときに押した')
         : T(HUE[shown].label + '을 눌렀다 · 이번엔 ' + HUE[target].label,
-            'Tapped ' + HUE[shown].label + ' · This round: ' + HUE[target].label);
+            'Tapped ' + HUE[shown].label + ' · This round: ' + HUE[target].label, HUE[shown].label + 'を押した · 今回は' + HUE[target].label);
       phase = 'pause';
       ctx.both(q => ctx.setPanel(q, ''));
       ctx.judge(p, ok);
       if (ok){
-        ctx.setFace(p,'win');  ctx.setCaption(p,T('잡았다', 'Got it'));
-        ctx.setFace(o,'lose'); ctx.setCaption(o,T('놓쳤다', 'Missed'));
+        ctx.setFace(p,'win');  ctx.setCaption(p,T('잡았다', 'Got it', '取った!'));
+        ctx.setFace(o,'lose'); ctx.setCaption(o,T('놓쳤다', 'Missed', '逃した'));
       } else {
         // 틀려도 상대에게 점수를 주지 않는다 (2026-09-02 테스터 의견)
-        ctx.setFace(p,'foul'); ctx.setCaption(p,T('속았다', 'Fooled'));
-        ctx.setFace(o,'calm'); ctx.setCaption(o,T('다음 판', 'Next round'));
+        ctx.setFace(p,'foul'); ctx.setCaption(p,T('속았다', 'Fooled', 'だまされた'));
+        ctx.setFace(o,'calm'); ctx.setCaption(o,T('다음 판', 'Next round', '次の勝負'));
       }
       ctx.both(q => ctx.setInfo(q, note));
       if (ok && ctx.award(p)) return;
@@ -2227,7 +2233,7 @@ GAMES.flip = {
       ctx.half(p).addEventListener('pointerdown', handlers[p]);
     });
 
-    ctx.both(p => { ctx.setFace(p,'calm'); ctx.setCaption(p,T('준비', 'Ready')); ctx.setInfo(p,''); });
+    ctx.both(p => { ctx.setFace(p,'calm'); ctx.setCaption(p,T('준비', 'Ready', '用意')); ctx.setInfo(p,''); });
     timer = setTimeout(round, 1100);
 
     return function stop(){
@@ -2245,9 +2251,9 @@ GAMES.flip = {
    한 칸만 밝기가 미묘하게 다르다. 맞힐수록 칸이 늘고 차이는 줄어든다.
    ========================================================= */
 GAMES.odd = {
-  get name(){ return T('다른 색 하나', 'Odd One Out'); },
+  get name(){ return T('다른 색 하나', 'Odd One Out', '違う色さがし'); },
   icon: '🎯',
-  get desc(){ return T('한 칸만 색이 미묘하게 다릅니다', 'One tile is a slightly different shade'); },
+  get desc(){ return T('한 칸만 색이 미묘하게 다릅니다', 'One tile is a slightly different shade', '1マスだけ色が少し違います'); },
   level: 2,
   layout: 'shared',
   start(ctx){
@@ -2283,7 +2289,7 @@ GAMES.odd = {
       clearInterval(tick);
       ctx.both(p => {
         ctx.lock(p, false);
-        ctx.setFace(p,'calm'); ctx.setCaption(p,T('먼저 누르기', 'Buzz first')); ctx.setInfo(p,'');
+        ctx.setFace(p,'calm'); ctx.setCaption(p,T('먼저 누르기', 'Buzz first', '先に押そう')); ctx.setInfo(p,'');
       });
       cpuPlan();
     }
@@ -2310,12 +2316,12 @@ GAMES.odd = {
       claimer = p; left = LIMIT;
       const o = ctx.other(p);
       ctx.lock(o, true);
-      ctx.setFace(p,'tense'); ctx.setCaption(p,T('칸 고르기', 'Pick a tile')); ctx.setInfo(p, left + T('초', 's'));
-      ctx.setFace(o,'calm');  ctx.setCaption(o,T('대기', 'Wait'));      ctx.setInfo(o,'');
+      ctx.setFace(p,'tense'); ctx.setCaption(p,T('칸 고르기', 'Pick a tile', 'マスを選ぼう')); ctx.setInfo(p, left + T('초', 's', '秒'));
+      ctx.setFace(o,'calm');  ctx.setCaption(o,T('대기', 'Wait', '待機'));      ctx.setInfo(o,'');
       clearInterval(tick);
       tick = setInterval(() => {
         if (--left <= 0) { timeUp(); return; }
-        ctx.setInfo(p, left + T('초', 's'));
+        ctx.setInfo(p, left + T('초', 's', '秒'));
       }, 1000);
     }
 
@@ -2334,8 +2340,8 @@ GAMES.odd = {
       mark(picked);
       level++;
       ctx.judge(p, true);
-      ctx.setFace(p,'win');  ctx.setCaption(p,T('찾았다', 'Found it'));
-      ctx.setFace(o,'lose'); ctx.setCaption(o,T('아쉽다', 'So close'));
+      ctx.setFace(p,'win');  ctx.setCaption(p,T('찾았다', 'Found it', '見つけた'));
+      ctx.setFace(o,'lose'); ctx.setCaption(o,T('아쉽다', 'So close', 'おしい'));
       ctx.both(q => ctx.setInfo(q, ''));
       claimer = null;
       if (ctx.award(p)) return;
@@ -2347,13 +2353,13 @@ GAMES.odd = {
     function missed(picked){
       const p = claimer;
       ctx.judge(p, false);
-      ctx.setFace(p, 'foul'); ctx.setCaption(p, T('그 칸이 아니야', 'Not that tile'));
+      ctx.setFace(p, 'foul'); ctx.setCaption(p, T('그 칸이 아니야', 'Not that tile', 'そのマスじゃない'));
       const tile = boardEl.querySelector('.tile[data-i="' + picked + '"]');
       if (tile) tile.classList.add('bad');
       later(() => {
         if (claimer !== p || paused) return;        // 그 사이 시간이 끝났으면 그만
         if (tile) tile.classList.remove('bad');
-        ctx.setFace(p, 'tense'); ctx.setCaption(p, T('다른 칸 탭', 'Tap another tile'));
+        ctx.setFace(p, 'tense'); ctx.setCaption(p, T('다른 칸 탭', 'Tap another tile', '別のマスをタップ'));
       }, 700);
     }
 
@@ -2364,8 +2370,8 @@ GAMES.odd = {
       const p = claimer, o = ctx.other(p);
       mark(null);
       ctx.judge(p, false);
-      ctx.setFace(p,'foul'); ctx.setCaption(p,T('시간 초과', 'Time\'s up'));
-      ctx.setFace(o,'calm'); ctx.setCaption(o,T('다음 판', 'Next round'));
+      ctx.setFace(p,'foul'); ctx.setCaption(p,T('시간 초과', 'Time\'s up', '時間切れ'));
+      ctx.setFace(o,'calm'); ctx.setCaption(o,T('다음 판', 'Next round', '次の勝負'));
       ctx.both(q => ctx.setInfo(q, ''));
       claimer = null;
       later(() => { deal(); open(); }, 1600);
@@ -2412,9 +2418,9 @@ GAMES.odd = {
    받자마자 되넘기지 못하도록 0.35초는 잠긴다.
    ========================================================= */
 GAMES.bomb = {
-  get name(){ return T('폭탄 돌리기', 'Bomb Relay'); },   // 영어 이름: 「Pass the Bomb」 은 미국 등록 상표(28류 Piatnik)라 바꿨다(2026-10-03 사용자 1-1)
+  get name(){ return T('폭탄 돌리기', 'Bomb Relay', '爆弾回し'); },   // 영어 이름: 「Pass the Bomb」 은 미국 등록 상표(28류 Piatnik)라 바꿨다(2026-10-03 사용자 1-1)
   icon: '💣',
-  get desc(){ return T('터지기 전에 상대에게 넘기세요', 'Pass it on before it blows'); },
+  get desc(){ return T('터지기 전에 상대에게 넘기세요', 'Pass it on before it blows', '爆発する前に相手へ渡そう'); },
   level: 1,
   start(ctx){
     const BOMB = '<svg class="bomb" viewBox="0 0 64 64" aria-hidden="true">' +
@@ -2444,7 +2450,7 @@ GAMES.bomb = {
       armAt = performance.now() + 350;
       ctx.setFace(holder, 'alert'); ctx.setFace(o, 'tense');
       ctx.setPanel(holder, BOMB);   ctx.setPanel(o, '');
-      ctx.setCaption(holder, T('탭해서 넘기기', 'Tap to pass')); ctx.setCaption(o, T('기다리기', 'Wait'));
+      ctx.setCaption(holder, T('탭해서 넘기기', 'Tap to pass', 'タップで渡す')); ctx.setCaption(o, T('기다리기', 'Wait', '待とう'));
       ctx.both(q => ctx.setInfo(q, ''));
       CPU.clear();
       if (CPU.is(holder)) CPU.after(350 + CPU.t([[900,1800],[550,1100],[380,700]]), () => pass('A'));
@@ -2470,8 +2476,8 @@ GAMES.bomb = {
       const p = holder, o = ctx.other(p);
       ctx.both(q => ctx.setPanel(q, ''));
       ctx.judge(p, false);
-      ctx.setFace(p,'foul'); ctx.setCaption(p,T('펑!', 'Boom!'));
-      ctx.setFace(o,'win');  ctx.setCaption(o,T('한 점', 'Point!'));
+      ctx.setFace(p,'foul'); ctx.setCaption(p,T('펑!', 'Boom!', 'ドカン!'));
+      ctx.setFace(o,'win');  ctx.setCaption(o,T('한 점', 'Point!', '1点!'));
       if (ctx.award(o)) return;
       timer = setTimeout(round, 1900);
     }
@@ -2482,7 +2488,7 @@ GAMES.bomb = {
       ctx.half(p).addEventListener('pointerdown', handlers[p]);
     });
 
-    ctx.both(p => { ctx.setFace(p,'calm'); ctx.setCaption(p,T('준비', 'Ready')); ctx.setInfo(p,''); });
+    ctx.both(p => { ctx.setFace(p,'calm'); ctx.setCaption(p,T('준비', 'Ready', '用意')); ctx.setInfo(p,''); });
     timer = setTimeout(round, 1100);
 
     return function stop(){
@@ -2501,9 +2507,9 @@ GAMES.bomb = {
    5초 동안 자기 쪽을 더 많이 두드린 사람이 이긴다.
    ========================================================= */
 GAMES.mash = {
-  get name(){ return T('연타 대결', 'Tap Race'); },
+  get name(){ return T('연타 대결', 'Tap Race', '連打対決'); },
   icon: '👊',
-  get desc(){ return T('5초 동안 더 많이 두드리기', 'Tap more in 5 seconds'); },
+  get desc(){ return T('5초 동안 더 많이 두드리기', 'Tap more in 5 seconds', '5秒間でたくさんタップ'); },
   level: 1,
   start(ctx){
     const DUR = 5000;
@@ -2529,7 +2535,7 @@ GAMES.mash = {
       ctx.setSignal(true);
       ctx.both(p => {
         ctx.setFace(p, null);
-        ctx.setCaption(p, T('연타!', 'Tap!'));
+        ctx.setCaption(p, T('연타!', 'Tap!', '連打!'));
         ctx.setPanel(p, '<div class="bignum" data-n="' + p + '">0</div>');
       });
       clearTimeout(timer);
@@ -2559,14 +2565,14 @@ GAMES.mash = {
       const note = PN('A') + ' <b>' + count.A + '</b> · ' + PN('B') + ' <b>' + count.B + '</b>';
 
       if (count.A === count.B){                       // 비기면 다시 한 판
-        ctx.both(q => { ctx.setFace(q,'tense'); ctx.setCaption(q,T('비겼다', 'Tie')); ctx.setInfo(q, note); });
+        ctx.both(q => { ctx.setFace(q,'tense'); ctx.setCaption(q,T('비겼다', 'Tie', '引き分け')); ctx.setInfo(q, note); });
         timer = setTimeout(round, 1900);
         return;
       }
       const p = count.A > count.B ? 'A' : 'B', o = ctx.other(p);
       ctx.judge(p, true);
-      ctx.setFace(p,'win');  ctx.setCaption(p,T('한 점', 'Point!'));
-      ctx.setFace(o,'lose'); ctx.setCaption(o,T('아쉽다', 'So close'));
+      ctx.setFace(p,'win');  ctx.setCaption(p,T('한 점', 'Point!', '1点!'));
+      ctx.setFace(o,'lose'); ctx.setCaption(o,T('아쉽다', 'So close', 'おしい'));
       ctx.both(q => ctx.setInfo(q, note));
       if (ctx.award(p)) return;
       timer = setTimeout(round, 2100);
@@ -2578,7 +2584,7 @@ GAMES.mash = {
       ctx.half(p).addEventListener('pointerdown', handlers[p]);
     });
 
-    ctx.both(p => { ctx.setFace(p,'calm'); ctx.setCaption(p,T('준비', 'Ready')); ctx.setInfo(p,''); });
+    ctx.both(p => { ctx.setFace(p,'calm'); ctx.setCaption(p,T('준비', 'Ready', '用意')); ctx.setInfo(p,''); });
     timer = setTimeout(round, 1000);
 
     return function stop(){
@@ -2600,9 +2606,9 @@ GAMES.mash = {
    점 격자는 완전 대칭이라 180도 돌려도 똑같이 보인다 — 공용 판 조건을 그냥 만족한다.
    ========================================================= */
 GAMES.land = {
-  get name(){ return T('땅따먹기', 'Dots and Boxes'); },
+  get name(){ return T('땅따먹기', 'Dots and Boxes', '陣取り'); },
   icon: '🚩',
-  get desc(){ return T('선을 이어 네모를 먹으세요', 'Draw lines, claim the boxes'); },
+  get desc(){ return T('선을 이어 네모를 먹으세요', 'Draw lines, claim the boxes', '線をつないで四角を取ろう'); },
   level: 2,
   layout: 'shared',
   start(ctx){
@@ -2659,7 +2665,7 @@ GAMES.land = {
     function say(){
       const o = ctx.other(turn), t = tally();
       ctx.setFace(turn, 'alert');      ctx.setFace(o, 'calm');
-      ctx.setCaption(turn, T('내 차례', 'Your turn'));  ctx.setCaption(o, T('기다리기', 'Wait'));
+      ctx.setCaption(turn, T('내 차례', 'Your turn', 'あなたの番'));  ctx.setCaption(o, T('기다리기', 'Wait', '待とう'));
       /* 🚨 점수는 반드시 양쪽에 같이 적는다. 한쪽을 '' 로 비우면
          `.ms:empty{display:none}` 때문에 그 반쪽만 18px 짧아지고,
          차례가 바뀔 때마다 짧아지는 쪽이 뒤바뀌어 가운데 판이 흔들린다
@@ -2725,8 +2731,8 @@ GAMES.land = {
       const note = PN('A') + ' <b>' + t.A + '</b> · ' + PN('B') + ' <b>' + t.B + '</b>';
       ctx.both(q => ctx.lock(q, false));
       ctx.judge(w, true);
-      ctx.setFace(w, 'win');  ctx.setCaption(w, T('더 많이 먹었다', 'More boxes'));
-      ctx.setFace(o, 'lose'); ctx.setCaption(o, T('아쉽다', 'So close'));
+      ctx.setFace(w, 'win');  ctx.setCaption(w, T('더 많이 먹었다', 'More boxes', '四角が多い'));
+      ctx.setFace(o, 'lose'); ctx.setCaption(o, T('아쉽다', 'So close', 'おしい'));
       ctx.both(q => ctx.setInfo(q, note));
       ctx.setTurn(null);
       if (ctx.award(w)) return;
@@ -2759,9 +2765,9 @@ GAMES.land = {
    두 손가락이 동시에 움직이므로 pointerId 마다 어느 쪽 채인지 따로 기억한다.
    ========================================================= */
 GAMES.hockey = {
-  get name(){ return T('하키', 'Hockey'); },
+  get name(){ return T('하키', 'Hockey', 'ホッケー'); },
   icon: '🏒',
-  get desc(){ return T('채를 밀어 상대 골대에 넣으세요', 'Slide your mallet and score in the far goal'); },
+  get desc(){ return T('채를 밀어 상대 골대에 넣으세요', 'Slide your mallet and score in the far goal', '相手のゴールに入れよう'); },
   level: 2,
   fresh: true,
   layout: 'shared',
@@ -2806,11 +2812,11 @@ GAMES.hockey = {
       puck.x = W / 2; puck.y = to === 'A' ? H / 2 - 16 : to === 'B' ? H / 2 + 16 : H / 2;
       puck.vx = puck.vy = 0;
       ['A','B'].forEach(p => { if (!Object.keys(held).some(id => held[id] === p)) place(p, W / 2, p === 'A' ? 20 : H - 20); });
-      ctx.both(p => { ctx.setFace(p, 'tense'); ctx.setCaption(p, to ? T('준비', 'Ready') : T('손가락으로 채를 밀어요', 'Slide your mallet')); });
+      ctx.both(p => { ctx.setFace(p, 'tense'); ctx.setCaption(p, to ? T('준비', 'Ready', '用意') : T('손가락으로 채를 밀어요', 'Slide your mallet', '指でマレットを動かそう')); });
       timer = setTimeout(() => {
         live = true;
         if (!to){ const a = (Math.random() - .5) * 1.2; puck.vx = Math.sin(a) * 45; puck.vy = Math.cos(a) * (Math.random() < .5 ? -45 : 45); }
-        ctx.both(p => { ctx.setFace(p, 'alert'); ctx.setCaption(p, T('시작', 'Go')); });
+        ctx.both(p => { ctx.setFace(p, 'alert'); ctx.setCaption(p, T('시작', 'Go', 'スタート')); });
       }, wait);
     }
 
@@ -2878,8 +2884,8 @@ GAMES.hockey = {
       const o = ctx.other(w);
       live = false;
       ctx.judge(w, true);
-      ctx.setFace(w, 'win');  ctx.setCaption(w, T('한 점', 'Point!'));
-      ctx.setFace(o, 'lose'); ctx.setCaption(o, T('놓쳤다', 'Missed'));
+      ctx.setFace(w, 'win');  ctx.setCaption(w, T('한 점', 'Point!', '1点!'));
+      ctx.setFace(o, 'lose'); ctx.setCaption(o, T('놓쳤다', 'Missed', '逃した'));
       if (ctx.award(w)) return;
       timer = setTimeout(() => serve(o, 900), 1100);
     }
@@ -2962,9 +2968,9 @@ GAMES.hockey = {
    그림은 «같은 그림 찾기» 의 ICON 을 그대로 쓰고, 카드마다 위아래를 무작위로 돌려 어느 쪽에서 봐도 공평하다.
    ========================================================= */
 GAMES.memory = {
-  get name(){ return T('기억 카드', 'Memory Cards'); },
+  get name(){ return T('기억 카드', 'Memory Cards', '神経衰弱'); },
   icon: '🃏',
-  get desc(){ return T('번갈아 두 장씩, 같은 그림을 찾으세요', 'Take turns flipping two, find the pairs'); },
+  get desc(){ return T('번갈아 두 장씩, 같은 그림을 찾으세요', 'Take turns flipping two, find the pairs', '交代でめくって同じ絵をさがそう'); },
   level: 1,
   fresh: true,
   layout: 'shared',
@@ -2979,7 +2985,7 @@ GAMES.memory = {
       own = deck.map(() => ''); open = []; got = { A:0, B:0 }; seen = {}; busy = false;
       turn = Math.random() < .5 ? 'A' : 'B';
       ctx.setBoard(deck.map((c, n) =>
-        '<button class="mcard" type="button" data-n="' + n + '" aria-label="' + T('카드', 'Card') + ' ' + (n + 1) + '"></button>').join(''), 'memo');
+        '<button class="mcard" type="button" data-n="' + n + '" aria-label="' + T('카드', 'Card', 'カード') + ' ' + (n + 1) + '"></button>').join(''), 'memo');
       fit(); draw(); say();
     }
 
@@ -3003,7 +3009,7 @@ GAMES.memory = {
     function say(){
       const o = ctx.other(turn);
       ctx.setFace(turn, 'alert'); ctx.setFace(o, 'calm');
-      ctx.setCaption(turn, T('내 차례', 'Your turn')); ctx.setCaption(o, T('기다리기', 'Wait'));
+      ctx.setCaption(turn, T('내 차례', 'Your turn', 'あなたの番')); ctx.setCaption(o, T('기다리기', 'Wait', '待とう'));
       ctx.both(q => ctx.setInfo(q, PN('A') + ' <b>' + got.A + '</b> · ' + PN('B') + ' <b>' + got.B + '</b>'));
       ctx.setTurn(turn);
       ctx.lock(turn, false); ctx.lock(o, true);
@@ -3046,8 +3052,8 @@ GAMES.memory = {
       const w = turn, o = ctx.other(w);
       ctx.both(q => { ctx.lock(q, false); ctx.setInfo(q, PN('A') + ' <b>' + got.A + '</b> · ' + PN('B') + ' <b>' + got.B + '</b>'); });
       ctx.judge(w, true);
-      ctx.setFace(w, 'win');  ctx.setCaption(w, T('더 많이 찾았다', 'More pairs'));
-      ctx.setFace(o, 'lose'); ctx.setCaption(o, T('아쉽다', 'So close'));
+      ctx.setFace(w, 'win');  ctx.setCaption(w, T('더 많이 찾았다', 'More pairs', 'ペアが多い'));
+      ctx.setFace(o, 'lose'); ctx.setCaption(o, T('아쉽다', 'So close', 'おしい'));
       ctx.setTurn(null);
       if (ctx.award(w)) return;
       later(reset, 2400);
@@ -3088,7 +3094,7 @@ GAMES.memory = {
   rb.className = 'gamecard rand';
   rb.type = 'button';
   rb.innerHTML = '<span class="chip" style="background:var(--go)">🎲</span>' +
-                 '<span class="tx"><b>' + T('랜덤', 'Random') + '</b><span>' + T('한 점마다 다른 게임으로', 'A new game every point') + '</span></span>';
+                 '<span class="tx"><b>' + T('랜덤', 'Random', 'ランダム') + '</b><span>' + T('한 점마다 다른 게임으로', 'A new game every point', '1点ごとに違うゲーム') + '</span></span>';
   rb.addEventListener('click', startRandom);
   list.appendChild(rb);
 
@@ -3098,8 +3104,8 @@ GAMES.memory = {
     b.className = 'gamecard';
     const lv = g.level || 2;                       // 1 쉬움 · 2 보통 · 3 어려움
     b.innerHTML = `<span class="chip" style="background:var(--${i % 2 ? 'b' : 'a'})">${g.icon}</span>
-                   <span class="tx"><b>${g.name}${g.fresh ? `<span class="nw">${T('새 게임', 'New')}</span>` : ''}<span class="lv lv${lv}" aria-label="${T('난이도', 'Level')} ${LEVEL[lv]}">${LEVEL[lv]}</span>` +
-                  `<span class="md">${g.layout === 'shared' ? T('공용 판', 'Shared board') : T('각자 화면', 'Own screen')}</span></b>` +
+                   <span class="tx"><b>${g.name}${g.fresh ? `<span class="nw">${T('새 게임', 'New', '新着')}</span>` : ''}<span class="lv lv${lv}" aria-label="${T('난이도', 'Level', '難易度')} ${LEVEL[lv]}">${LEVEL[lv]}</span>` +
+                  `<span class="md">${g.layout === 'shared' ? T('공용 판', 'Shared board', '共通盤') : T('각자 화면', 'Own screen', '別画面')}</span></b>` +
                   `<span>${g.desc}</span></span>`;
     b.addEventListener('click', () => { randomMode = false; startGame(key); });
     list.appendChild(b);
@@ -3123,14 +3129,14 @@ GAMES.memory = {
       b.addEventListener('click', () => { fn(); renderVs(); });
       box.appendChild(b);
     };
-    btn(vs, `<i class="vsf">${face('calm', HEX.B)}</i>` + T('친구', 'Friend'), !CPU.on, () => { CPU.on = false; });
-    btn(vs, `<i class="vsf">${face('calm', HEX.A, true)}</i>` + T('쿵봇', 'Robo Tap'),  CPU.on,  () => { CPU.on = true; });
+    btn(vs, `<i class="vsf">${face('calm', HEX.B)}</i>` + T('친구', 'Friend', '友だち'), !CPU.on, () => { CPU.on = false; });
+    btn(vs, `<i class="vsf">${face('calm', HEX.A, true)}</i>` + T('쿵봇', 'Robo Tap', 'ロボタップ'),  CPU.on,  () => { CPU.on = true; });
     [1, 2, 3].forEach(n => btn(lv, LEVEL[n], CPU.level === n, () => { CPU.level = n; }));
     el('#lvrow').hidden = !CPU.on;
     const bn = el('#botnote');
     bn.hidden = !CPU.on;
     bn.textContent = T('쿵봇은 혼자서도 연습할 수 있는 컴퓨터 상대예요. 실력은 3단계.',
-                       'Robo Tap is a computer opponent so you can practice solo. Three skill levels.');
+                       'Robo Tap is a computer opponent so you can practice solo. Three skill levels.', 'ロボタップは、1人でも練習できるコンピューターの相手です。強さは3段階。');
     drawWho();
   }
   renderMenu();
@@ -3160,9 +3166,9 @@ GAMES.memory = {
       hockey: '<svg viewBox="0 0 76 76"><path fill="#CDEDE3" d="M0 0h76v38H0z"/><path fill="#FFD5DD" d="M0 38h76v38H0z"/><path d="M0 38h76" stroke="#fff" stroke-width="2"/><circle cx="38" cy="38" r="13" fill="none" stroke="#fff" stroke-width="2"/><circle cx="26" cy="17" r="10" fill="#7FD1B9"/><circle cx="50" cy="59" r="10" fill="#FF8FA3"/><circle cx="43" cy="35" r="6" fill="#2E2B3A"/></svg>',
       memory: '<svg viewBox="0 0 76 76"><path fill="#E4E0FA" d="M0 0h76v76H0z"/><rect x="8" y="10" width="27" height="26" rx="6" fill="#fff"/><rect x="41" y="10" width="27" height="26" rx="6" fill="#8B7DE8"/><rect x="8" y="41" width="27" height="26" rx="6" fill="#8B7DE8"/><rect x="41" y="41" width="27" height="26" rx="6" fill="#fff"/><g transform="translate(11 12) scale(.44)">' + ICON[5] + '</g><g transform="translate(44 43) scale(.44)">' + ICON[5] + '</g></svg>'
     };
-    el('#newsBox').innerHTML = '<h2 id="newsT">' + T('새 게임이 왔어요', 'New games are here') + '</h2>' +
+    el('#newsBox').innerHTML = '<h2 id="newsT">' + T('새 게임이 왔어요', 'New games are here', '新しいゲームが来ました') + '</h2>' +
       Object.keys(art).map(key => '<button class="pick" type="button" data-go="' + key + '">' + art[key] + '<span><b>' + GAMES[key].name + '</b>' + GAMES[key].desc + '</span></button>').join('') +
-      '<button class="later" type="button">' + T('나중에 할게요', 'Maybe later') + '</button>';
+      '<button class="later" type="button">' + T('나중에 할게요', 'Maybe later', 'あとで') + '</button>';
     news.hidden = false;
     try { localStorage.setItem('kungjjak.news', NEWS); } catch(e){}
   }
@@ -3200,11 +3206,11 @@ GAMES.memory = {
     tipHide();
     if (IOS && !iosTold && Music.isOn() && !Sound.isLoud()){
       iosTold = true;
-      tipSay(T('🔕 무음 모드라 안 들리면 여기를 눌러 주세요', '🔕 Silent mode? Tap here to hear the music'), true);
+      tipSay(T('🔕 무음 모드라 안 들리면 여기를 눌러 주세요', '🔕 Silent mode? Tap here to hear the music', '🔕 消音モードで聞こえないときは、ここをタップ'), true);
       tipTimer = setTimeout(tipHide, 8000);
     }
   }
-  if (Music.isOn()) tipSay(T('👆 화면을 누르면 음악이 나와요', '👆 Tap the screen to start the music'));
+  if (Music.isOn()) tipSay(T('👆 화면을 누르면 음악이 나와요', '👆 Tap the screen to start the music', '👆 画面をタップすると音楽が流れます'));
   const hookTip = () => {
     const c = Sound.ctx();
     if (c && !c.__tip){ c.__tip = 1; c.addEventListener('statechange', onAudio); }
@@ -3215,7 +3221,7 @@ GAMES.memory = {
   const syncBtns = on => mbtns.forEach(m => {
     m.classList.toggle('off', !on);
     m.setAttribute('aria-pressed', on ? 'true' : 'false');
-    m.setAttribute('aria-label', on ? T('배경음악 끄기', 'Music off') : T('배경음악 켜기', 'Music on'));
+    m.setAttribute('aria-label', on ? T('배경음악 끄기', 'Music off', '音楽を消す') : T('배경음악 켜기', 'Music on', '音楽を流す'));
   });
   /* 말풍선을 누르면 — 무음이어도 들리게 하고, 음악이 꺼져 있었으면 켠다 */
   tip.addEventListener('click', () => {
@@ -3254,7 +3260,7 @@ GAMES.memory = {
   const armWake = () => {
     window.__thaw();
     WAKE_EV.forEach(ev => document.addEventListener(ev, wake, true));
-    if (Music.isOn() && onScreen() === 'menu') tipSay(T('👆 화면을 누르면 음악이 나와요', '👆 Tap the screen to start the music'));
+    if (Music.isOn() && onScreen() === 'menu') tipSay(T('👆 화면을 누르면 음악이 나와요', '👆 Tap the screen to start the music', '👆 画面をタップすると音楽が流れます'));
   };
   window.kjPause = pauseMusic;
   window.kjResume = armWake;
@@ -3286,11 +3292,16 @@ GAMES.memory = {
       btn.addEventListener(ev, cancel));
   });
 
-  /* 「English / 한국어」 — 화면에 박힌 글은 data-i18n, 섞인 것(설명·글꼴 정보)은 통째로 바꾼다 */
+  /* 언어 단추 — 화면에 박힌 글은 data-i18n, 섞인 것(설명·글꼴 정보)은 통째로 바꾼다 */
   const EN = {
     rotB: 'Please hold your phone upright', rotP: 'Tap Pals works in portrait only',
     sub: 'Two players, one screen', win: 'Play to', vs: 'Vs', lv: 'Skill', share: 'Recommend to a friend', ios: 'Use it like an app on iPhone',
     font: 'Font info', again: 'Rematch', toMenu: 'Pick a game'
+  };
+  const JA = {
+    rotB: 'スマホを縦に持ってください', rotP: 'Tap Palsは縦画面で遊ぶゲームです',
+    sub: '2人で、画面ひとつで', win: '何点勝負', vs: '相手', lv: '強さ', share: '友だちにすすめる', ios: 'iPhoneでアプリのように使う',
+    font: 'フォント情報', again: 'もう一度対戦', toMenu: 'ゲームを選ぶ'
   };
   const KO = {};
   document.querySelectorAll('[data-i18n]').forEach(n => { KO[n.dataset.i18n] = n.textContent; });
@@ -3305,34 +3316,43 @@ GAMES.memory = {
     '· Jua - titles<br>· Gowun Dodum - body text<br>· Gothic A1 Medium - bold text<br>' +
     'Full license: openfontlicense.org' +
     '<button class="btn primary" id="fontClose" type="button">Close</button>';
+  const JA_HINT = 'スマホを真ん中に置き、向かい合って座ります。<br>' +
+    '先に<b id="winNum">10</b>点取ったほうの勝ちです。<br>' +
+    '対戦中は、すみの ' + homeSvg + ' を長押しすると終了します。';
+  const JA_FONT = '<b class="t">フォント情報</b>' +
+    'Tap Palsに入っているフォントは、すべてSIL Open Font License 1.1の無料フォントです。<br>' +
+    '· Jua - タイトル<br>· Gowun Dodum - 本文<br>· Gothic A1 Medium - 太字<br>' +
+    '日本語の文字は、お使いの機器のフォントで表示します。<br>' +
+    'ライセンス全文: openfontlicense.org' +
+    '<button class="btn primary" id="fontClose" type="button">閉じる</button>';
   const bindClose = () => el('#fontClose').addEventListener('click', () => { el('#fontinfo').hidden = true; });
   bindClose();
   window.applyLang = () => {
     document.documentElement.lang = LANG;
-    document.title = T('쿵짝', 'Tap Pals');
+    document.title = T('쿵짝', 'Tap Pals', 'Tap Pals');
     /* 로고 — 영어는 «Tap Pals»(2026-10-03 사용자 3-1). 두 덩이가 굴러와 박히는 움직임은 그대로 */
-    el('#logo .ku').textContent = T('쿵', 'Tap');
-    el('#logo .jjak').textContent = T('짝', 'Pals');
-    el('#logo').classList.toggle('en', LANG === 'en');
-    el('#logo').setAttribute('aria-label', T('쿵짝', 'Tap Pals'));
+    el('#logo .ku').textContent = T('쿵', 'Tap', 'Tap');
+    el('#logo .jjak').textContent = T('짝', 'Pals', 'Pals');
+    el('#logo').classList.toggle('en', LANG !== 'ko');
+    el('#logo').setAttribute('aria-label', T('쿵짝', 'Tap Pals', 'Tap Pals'));
     document.querySelectorAll('[data-i18n]').forEach(n => {
-      const k = n.dataset.i18n; n.textContent = LANG === 'en' ? EN[k] : KO[k];
+      const k = n.dataset.i18n; n.textContent = T(KO, EN, JA)[k];
     });
-    hint.innerHTML = LANG === 'en' ? EN_HINT : KO_HINT;
-    fontBox.innerHTML = LANG === 'en' ? EN_FONT : KO_FONT;
+    hint.innerHTML = T(KO_HINT, EN_HINT, JA_HINT);
+    fontBox.innerHTML = T(KO_FONT, EN_FONT, JA_FONT);
     bindClose();
     const lb = el('#langBtn');
-    lb.textContent = LANG === 'en' ? '한국어' : 'English';
-    lb.lang = LANG === 'en' ? 'ko' : 'en';
+    lb.textContent = T('English', '日本語', '한국어');   // 누르면 갈 언어: 한국어 → 영어 → 일본어 → 한국어
+    lb.lang = T('en', 'ja', 'ko');
     ['#homeA', '#homeB'].forEach(s => el(s).setAttribute('aria-label',
-      T('메뉴로 나가기 (길게 누르기)', 'Back to menu (press and hold)')));
+      T('메뉴로 나가기 (길게 누르기)', 'Back to menu (press and hold)', 'メニューに戻る(長押し)')));
     syncBtns(Music.isOn());
     if (!tip.hidden) tipHide();
     renderMenu();
     renderVs();
     setWin(winScore);                // #winNum 을 다시 채운다
   };
-  el('#langBtn').addEventListener('click', () => { LANG = LANG === 'en' ? 'ko' : 'en'; applyLang(); });
+  el('#langBtn').addEventListener('click', () => { LANG = T('en', 'ja', 'ko'); applyLang(); });
   if (LANG !== 'ko') applyLang();
 
   drawPips();
@@ -3350,14 +3370,14 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
     const bar = document.createElement('button');
     bar.id = 'sya-update'; bar.type = 'button';
     bar.innerHTML = '<span class="i" aria-hidden="true">쿵</span><span class="t"><b></b><small></small></span><span class="b"></span>';
-    bar.querySelector('b').textContent = T('새 판이 나왔어요', 'A new version is ready');
-    bar.querySelector('small').textContent = T('눌러서 바꿔요', 'Tap to update');
-    bar.querySelector('.b').textContent = T('바꾸기', 'Update');
+    bar.querySelector('b').textContent = T('새 판이 나왔어요', 'A new version is ready', '新しいバージョンがあります');
+    bar.querySelector('small').textContent = T('눌러서 바꿔요', 'Tap to update', 'タップして更新');
+    bar.querySelector('.b').textContent = T('바꾸기', 'Update', '更新');
     bar.onclick = () => {
       if (swAsked) return;
       swAsked = true;
-      bar.querySelector('b').textContent = T('바꾸는 중이에요', 'Updating');
-      bar.querySelector('small').textContent = T('잠깐이면 돼요', 'Just a moment');
+      bar.querySelector('b').textContent = T('바꾸는 중이에요', 'Updating', '更新しています');
+      bar.querySelector('small').textContent = T('잠깐이면 돼요', 'Just a moment', '少しだけお待ちください');
       bar.querySelector('.b').innerHTML = '<span class="s"></span>';
       ((swReg && swReg.waiting) || w).postMessage({ skip: true });
     };
@@ -3383,17 +3403,17 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
   function toast(m){toastEl.textContent=m;toastEl.hidden=false;clearTimeout(tt);tt=setTimeout(function(){toastEl.hidden=true},2200)}
   var LINKS='\nhttps://sya-apps.github.io/kungjjak/get.html';  /* 링크 하나 · 받기 페이지가 기기에 맞게 보낸다 */
   /* 누를 때 언어를 본다 — 영어 화면이면 영어 한 줄로 보낸다 */
-  function text(){return T('쿵짝 - 둘이서 하는 2인용 미니게임','Tap Pals - mini games for two on one phone')+LINKS}
+  function text(){return T('쿵짝 - 둘이서 하는 2인용 미니게임','Tap Pals - mini games for two on one phone', 'Tap Pals - 1台のスマホで遊ぶ2人用ミニゲーム')+LINKS}
   function copy(){
     function legacy(){
       try{var t=document.createElement('textarea');t.value=text();t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();
-        var ok=document.execCommand('copy');document.body.removeChild(t);toast(ok?T('복사했어요','Copied'):T('복사하지 못했어요','Could not copy'))}catch(e){toast(T('복사하지 못했어요','Could not copy'))}
+        var ok=document.execCommand('copy');document.body.removeChild(t);toast(ok?T('복사했어요','Copied', 'コピーしました'):T('복사하지 못했어요','Could not copy', 'コピーできませんでした'))}catch(e){toast(T('복사하지 못했어요','Could not copy', 'コピーできませんでした'))}
     }
-    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text()).then(function(){toast(T('복사했어요','Copied'))},legacy)}else legacy();
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text()).then(function(){toast(T('복사했어요','Copied', 'コピーしました'))},legacy)}else legacy();
   }
   document.getElementById('shareBtn').addEventListener('click',function(){
     if(window.KungShare&&window.KungShare.postMessage){try{window.KungShare.postMessage(text());return}catch(e){}}
-    if(navigator.share){navigator.share({title:T('쿵짝','Tap Pals'),text:text()}).catch(function(e){if(e&&e.name!=='AbortError')copy()});return}
+    if(navigator.share){navigator.share({title:T('쿵짝','Tap Pals', 'Tap Pals'),text:text()}).catch(function(e){if(e&&e.name!=='AbortError')copy()});return}
     copy();
   });
   /* 아이폰 사파리이고 홈 화면 앱이 아닐 때만 보인다(안드로이드·PC·앱·크롬·카톡 안은 숨김). 아무것도 저장하지 않는다 */
@@ -3412,10 +3432,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
   if(iosHint()){
     iosBtn.hidden=false;
     iosBtn.addEventListener('click',function(){
-      document.getElementById('iosT').textContent=T('아이폰에서 앱처럼 쓰기','Use it like an app on iPhone');
-      document.getElementById('iosStore').textContent=T('App Store에서 받기','Get it on the App Store');
-      document.getElementById('iosSub').textContent=T('앱 없이 쓰려면 사파리 공유 → 홈 화면에 추가','Or without the app: Safari Share → Add to Home Screen');
-      document.getElementById('iosFall').textContent=T('사파리의 공유 버튼을 누르고 「홈 화면에 추가」를 고르면 앱처럼 쓸 수 있어요.','Tap the Share button in Safari, then choose Add to Home Screen.');
+      document.getElementById('iosT').textContent=T('아이폰에서 앱처럼 쓰기','Use it like an app on iPhone', 'iPhoneでアプリのように使う');
+      document.getElementById('iosStore').textContent=T('App Store에서 받기','Get it on the App Store', 'App Storeで入手');
+      document.getElementById('iosSub').textContent=T('앱 없이 쓰려면 사파리 공유 → 홈 화면에 추가','Or without the app: Safari Share → Add to Home Screen', 'アプリなしなら Safariの共有 → ホーム画面に追加');
+      document.getElementById('iosFall').textContent=T('사파리의 공유 버튼을 누르고 「홈 화면에 추가」를 고르면 앱처럼 쓸 수 있어요.','Tap the Share button in Safari, then choose Add to Home Screen.', 'Safariの共有ボタンから「ホーム画面に追加」を選ぶと、アプリのように使えます。');
+      document.getElementById('iosClose').textContent=T('닫기','Close','閉じる');
       var img=document.getElementById('iosImg'),fb=document.getElementById('iosFall');
       img.hidden=false;fb.hidden=true;
       img.onerror=function(){img.hidden=true;fb.hidden=false};
