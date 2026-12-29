@@ -21,7 +21,7 @@
 
 여러 번 돌려도 안전하다 (기존 임베드 블록을 지우고 다시 만든다).
 
-글꼴 라이선스: Jua, 고운돋움, Gothic A1 모두 SIL Open Font License 1.1 — 임베드·재배포 가능.
+글꼴 라이선스: Jua, 고운돋움, Gothic A1, Zen Maru Gothic 모두 SIL Open Font License 1.1 — 임베드·재배포 가능.
 """
 import base64
 import io
@@ -49,6 +49,10 @@ FACES = [
     # 'local:' 은 이 PC 의 공용 글꼴 폴더에서 바로 읽는다(OFL · 같은 이름으로 얹는다)
     ('Gowun Dodum', 400, 'local:C:/SYA/tools/fonts/GowunDodum-Sodam.ttf'),
     ('Gowun Dodum', 700, 'ofl/gothica1/GothicA1-Medium.ttf'),
+    # 일본어(2026-12-29 사용자 2-1). 가나·한자·일본어 문장부호만 넣는다 — 영문·숫자는 위 글꼴이 그린다
+    ('Zen Maru Title',  400, 'ofl/zenmarugothic/ZenMaruGothic-Black.ttf'),
+    ('Zen Maru Gothic', 400, 'ofl/zenmarugothic/ZenMaruGothic-Regular.ttf'),
+    ('Zen Maru Gothic', 700, 'ofl/zenmarugothic/ZenMaruGothic-Bold.ttf'),
 ]
 
 # 화면에 안 쓰더라도 넣어 두는 최소 글자 (숫자·문장부호·자주 쓸 낱말)
@@ -145,11 +149,13 @@ def main():
     log('글자 %d 자 (그중 한글 %d 자)' % (len(chars), len(hangul)))
 
     text = ''.join(sorted(chars))
+    kana = ''.join(chr(c) for c in range(0x3041, 0x30FF))    # 가나는 문구를 바꿔도 안 빠지게 모두
+    ja = ''.join(sorted(set(kana) | {c for c in chars if '\u3000' <= c <= '\u30ff' or '\u4e00' <= c <= '\u9fff' or '\uff00' <= c <= '\uffef'}))
     blocks, total = [], 0
     for family, weight, path in FACES:
         ttf = fetch(path)
         out = os.path.join(CACHE, os.path.basename(path).replace('.ttf', '.sub.woff2'))
-        size = subset(ttf, text, out)
+        size = subset(ttf, ja if family.startswith('Zen Maru') else text, out)
         total += size
         b64 = base64.b64encode(open(out, 'rb').read()).decode('ascii')
         log('  %-12s %s  %6.1f KB' % (family, weight, size / 1024.0))
