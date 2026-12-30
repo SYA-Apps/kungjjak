@@ -918,9 +918,9 @@ let LANG = (() => {
 })();
 const T = (ko, en, ja) => LANG === 'en' ? en : LANG === 'ja' ? ja : ko;
 /** 플레이어 이름 — 한국어는 쿵(민트)/짝(코랄) → 로고 «쿵짝», 영어는 Tap(민트)/Pal(코랄) → 로고 «Tap Pals»,
-    일본어는 いき(민트)/ぴた(코랄) → 로고 «いきぴた»(息ぴったり = 쿵짝이 맞다 · 2026-12-29 사용자. 가타카나 イキ 는 속된 말로 읽혀 쓰지 않는다)
+    일본어도 영어와 똑같이 Tap/Pal → «Tap Pals»(2026-12-30 사용자. 앞서 쓴 일본어 이름은 속된 말과 소리가 같아 뺐다)
     (2026-10-03 사용자 «쿵/짝 이름도 tap pal 로». 그전엔 Tip/Tap) */
-const PN = p => p === 'A' ? (CPU.on ? T('쿵봇', 'Robo Tap', 'ロボいき') : T('쿵', 'Tap', 'いき')) : T('짝', 'Pal', 'ぴた');
+const PN = p => p === 'A' ? (CPU.on ? T('쿵봇', 'Robo Tap', 'Robo Tap') : T('쿵', 'Tap', 'Tap')) : T('짝', 'Pal', 'Pal');
 
 /* =========================================================
    1-2. 소리 — 음원 파일 없이 코드로 만든다 (용량 0)
@@ -1374,7 +1374,7 @@ function finish(winner){
   stopGame();
   el('#resFace').innerHTML = face('win', HEX[winner], CPU.on && winner === 'A');
   el('#resWho').textContent = !CPU.on ? T(PN(winner) + ' 승리', PN(winner) + ' wins', PN(winner) + 'の勝ち')
-    : winner === 'B' ? T('내가 이겼다', 'You win', 'あなたの勝ち') : T('쿵봇 승리', 'Robo Tap wins', 'ロボいきの勝ち');
+    : winner === 'B' ? T('내가 이겼다', 'You win', 'あなたの勝ち') : T('쿵봇 승리', 'Robo Tap wins', 'Robo Tapの勝ち');
   el('#resScore').textContent = `${score.A} : ${score.B}`;
   show('result');
 }
@@ -3142,13 +3142,13 @@ GAMES.memory = {
       box.appendChild(b);
     };
     btn(vs, `<i class="vsf">${face('calm', HEX.B)}</i>` + T('친구', 'Friend', '友だち'), !CPU.on, () => { CPU.on = false; });
-    btn(vs, `<i class="vsf">${face('calm', HEX.A, true)}</i>` + T('쿵봇', 'Robo Tap', 'ロボいき'),  CPU.on,  () => { CPU.on = true; });
+    btn(vs, `<i class="vsf">${face('calm', HEX.A, true)}</i>` + T('쿵봇', 'Robo Tap', 'Robo Tap'),  CPU.on,  () => { CPU.on = true; });
     [1, 2, 3].forEach(n => btn(lv, LEVEL[n], CPU.level === n, () => { CPU.level = n; }));
     el('#lvrow').hidden = !CPU.on;
     const bn = el('#botnote');
     bn.hidden = !CPU.on;
     bn.textContent = T('쿵봇은 혼자서도 연습할 수 있는 컴퓨터 상대예요. 실력은 3단계.',
-                       'Robo Tap is a computer opponent so you can practice solo. Three skill levels.', 'ロボいきは、1人でも練習できるコンピューターの相手です。強さは3段階。');
+                       'Robo Tap is a computer opponent so you can practice solo. Three skill levels.', 'Robo Tapは、1人でも練習できるコンピューターの相手です。強さは3段階。');
     drawWho();
   }
   renderMenu();
@@ -3311,7 +3311,7 @@ GAMES.memory = {
     font: 'Font info', again: 'Rematch', toMenu: 'Pick a game'
   };
   const JA = {
-    rotB: 'スマホを縦に持ってください', rotP: '「いきぴた」は縦画面で遊ぶゲームです',
+    rotB: 'スマホを縦に持ってください', rotP: '「Tap Pals」は縦画面で遊ぶゲームです',
     sub: '2人で、画面ひとつで', win: '何点勝負', vs: '相手', lv: '強さ', share: '友だちにすすめる', ios: 'iPhoneでアプリのように使う',
     font: 'フォント情報', again: 'もう一度対戦', toMenu: 'ゲームを選ぶ'
   };
@@ -3332,7 +3332,7 @@ GAMES.memory = {
     '先に<b id="winNum">10</b>点取ったほうの勝ちです。<br>' +
     '対戦中は、すみの ' + homeSvg + ' を長押しすると終了します。';
   const JA_FONT = '<b class="t">フォント情報</b>' +
-    '「いきぴた」に入っているフォントは、すべてSIL Open Font License 1.1の無料フォントです。<br>' +
+    '「Tap Pals」に入っているフォントは、すべてSIL Open Font License 1.1の無料フォントです。<br>' +
     '· Zen Maru Gothic - 日本語<br>· Jua - タイトルの英数字<br>· Gowun Dodum - 本文の英数字<br>· Gothic A1 Medium - 太字の英数字<br>' +
     '' +
     'ライセンス全文: openfontlicense.org' +
@@ -3341,12 +3341,12 @@ GAMES.memory = {
   bindClose();
   window.applyLang = () => {
     document.documentElement.lang = LANG;
-    document.title = T('쿵짝', 'Tap Pals', 'いきぴた');
+    document.title = T('쿵짝', 'Tap Pals', 'Tap Pals');
     /* 로고 — 영어는 «Tap Pals»(2026-10-03 사용자 3-1). 두 덩이가 굴러와 박히는 움직임은 그대로 */
-    el('#logo .ku').textContent = T('쿵', 'Tap', 'いき');
-    el('#logo .jjak').textContent = T('짝', 'Pals', 'ぴた');
-    el('#logo').classList.toggle('en', LANG === 'en');
-    el('#logo').setAttribute('aria-label', T('쿵짝', 'Tap Pals', 'いきぴた'));
+    el('#logo .ku').textContent = T('쿵', 'Tap', 'Tap');
+    el('#logo .jjak').textContent = T('짝', 'Pals', 'Pals');
+    el('#logo').classList.toggle('en', LANG !== 'ko');
+    el('#logo').setAttribute('aria-label', T('쿵짝', 'Tap Pals', 'Tap Pals'));
     document.querySelectorAll('[data-i18n]').forEach(n => {
       const k = n.dataset.i18n; n.textContent = T(KO, EN, JA)[k];
     });
@@ -3415,7 +3415,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
   function toast(m){toastEl.textContent=m;toastEl.hidden=false;clearTimeout(tt);tt=setTimeout(function(){toastEl.hidden=true},2200)}
   var LINKS='\nhttps://sya-apps.github.io/kungjjak/get.html';  /* 링크 하나 · 받기 페이지가 기기에 맞게 보낸다 */
   /* 누를 때 언어를 본다 — 영어 화면이면 영어 한 줄로 보낸다 */
-  function text(){return T('쿵짝 - 둘이서 하는 2인용 미니게임','Tap Pals - mini games for two on one phone', 'いきぴた - 1台のスマホで遊ぶ2人用ミニゲーム')+LINKS}
+  function text(){return T('쿵짝 - 둘이서 하는 2인용 미니게임','Tap Pals - mini games for two on one phone', 'Tap Pals - 1台のスマホで遊ぶ2人用ミニゲーム')+LINKS}
   function copy(){
     function legacy(){
       try{var t=document.createElement('textarea');t.value=text();t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();
@@ -3425,7 +3425,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
   }
   document.getElementById('shareBtn').addEventListener('click',function(){
     if(window.KungShare&&window.KungShare.postMessage){try{window.KungShare.postMessage(text());return}catch(e){}}
-    if(navigator.share){navigator.share({title:T('쿵짝','Tap Pals', 'いきぴた'),text:text()}).catch(function(e){if(e&&e.name!=='AbortError')copy()});return}
+    if(navigator.share){navigator.share({title:T('쿵짝','Tap Pals', 'Tap Pals'),text:text()}).catch(function(e){if(e&&e.name!=='AbortError')copy()});return}
     copy();
   });
   /* 아이폰 사파리이고 홈 화면 앱이 아닐 때만 보인다(안드로이드·PC·앱·크롬·카톡 안은 숨김). 아무것도 저장하지 않는다 */
